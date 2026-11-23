@@ -206,7 +206,7 @@ mod win_impl {
         }
 
         let _ = winvd::switch_desktop(orig_desktop);
-        let _ = winvd::remove_desktop(new_desktop);
+        let _ = winvd::remove_desktop(new_desktop, orig_desktop);
         journal.remove_virtual_desktop(&new_desktop_tag);
         journal.save_atomic(&journal_path)?;
 
@@ -237,26 +237,32 @@ mod win_impl {
 
         // Remove any lingering virtual desktops whose Debug tag matches recorded entries.
         if let Ok(desktops) = winvd::get_desktops() {
-            let created_copy = journal.created_virtual_desktops.clone();
-            for rec in created_copy {
-                if let Some(found) = desktops
-                    .iter()
-                    .find(|d| format!("{:?}", d) == rec.desktop_guid)
-                {
-                    let hwnd = HWND(rec.managed_hwnd as *mut std::ffi::c_void);
-                    if unsafe { IsWindow(hwnd).as_bool() } {
-                        unsafe {
-                            let _ = ShowWindow(hwnd, SW_RESTORE);
+            if let Some(&fallback_desktop) = desktops.first() {
+                let created_copy = journal.created_virtual_desktops.clone();
+                for rec in created_copy {
+                    if let Some(&found) = desktops
+                        .iter()
+                        .find(|d| format!("{:?}", d) == rec.desktop_guid)
+                    {
+                        if found == fallback_desktop {
+                            journal.remove_virtual_desktop(&rec.desktop_guid);
+                            continue;
                         }
-                        let _ = winvd::move_window_to_desktop(0usize, &hwnd);
+                        let hwnd = HWND(rec.managed_hwnd as *mut std::ffi::c_void);
+                        if unsafe { IsWindow(hwnd).as_bool() } {
+                            unsafe {
+                                let _ = ShowWindow(hwnd, SW_RESTORE);
+                            }
+                            let _ = winvd::move_window_to_desktop(fallback_desktop, &hwnd);
+                        }
+                        let _ = winvd::switch_desktop(fallback_desktop);
+                        match winvd::remove_desktop(found, fallback_desktop) {
+                            Ok(()) => info!("Removed orphaned virtual desktop {}", rec.desktop_guid),
+                            Err(e) => warn!("Failed to remove desktop {}: {e:?}", rec.desktop_guid),
+                        }
                     }
-                    let _ = winvd::switch_desktop(0usize);
-                    match winvd::remove_desktop(*found) {
-                        Ok(()) => info!("Removed orphaned virtual desktop {}", rec.desktop_guid),
-                        Err(e) => warn!("Failed to remove desktop {}: {e:?}", rec.desktop_guid),
-                    }
+                    journal.remove_virtual_desktop(&rec.desktop_guid);
                 }
-                journal.remove_virtual_desktop(&rec.desktop_guid);
             }
         }
 
