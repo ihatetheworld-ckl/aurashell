@@ -511,7 +511,7 @@ mod win_impl {
                         win_h,
                         HWND::default(),
                         HMENU::default(),
-                        hinstance.into(),
+                        hinstance,
                         None,
                     )?
                 };
@@ -544,7 +544,7 @@ mod win_impl {
                         h,
                         HWND::default(),
                         HMENU::default(),
-                        hinstance.into(),
+                        hinstance,
                         None,
                     )?
                 };

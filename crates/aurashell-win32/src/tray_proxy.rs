@@ -92,7 +92,7 @@ impl TrayProxyWindow {
                 0,
                 HWND::default(),
                 HMENU::default(),
-                hinstance.into(),
+                hinstance,
                 Some(state_ptr),
             )?
         };

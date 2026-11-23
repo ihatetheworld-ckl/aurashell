@@ -380,7 +380,7 @@ mod win_impl {
                     height_px,
                     HWND::default(),
                     HMENU::default(),
-                    hinstance.into(),
+                    hinstance,
                     None,
                 )?
             };
