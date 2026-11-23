@@ -1,0 +1,58 @@
+name: Build Windows 11 Phase 0 Spikes
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-win11-x64:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Rust stable toolchain (x86_64-pc-windows-msvc)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo registry & build artifacts
+        uses: Swatinem/rust-cache@v2
+
+      - name: Run workspace unit tests (aurashell-core)
+        run: cargo test --workspace
+
+      - name: Build all Phase 0 binaries (release, x86_64-pc-windows-msvc)
+        run: cargo build --workspace --release --target x86_64-pc-windows-msvc
+
+      - name: Stage downloadable artifact bundle
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $binDir = "target/x86_64-pc-windows-msvc/release"
+          $bins = @(
+            "aurashell-watchdog.exe",
+            "aurashell-recover.exe",
+            "spike-01-shell.exe",
+            "spike-02-dock.exe",
+            "spike-03-spaces.exe"
+          )
+          foreach ($b in $bins) {
+            Copy-Item "$binDir/$b" "dist/$b" -Force
+          }
+          Copy-Item "docs/PHASE0_TEST_GUIDE.md" "dist/PHASE0_TEST_GUIDE.md" -Force
+          Get-ChildItem dist | Format-Table Name, Length
+
+      - name: Upload Windows 11 x64 Phase 0 Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurashell-phase0-win11-x64
+          path: dist/
+          retention-days: 30

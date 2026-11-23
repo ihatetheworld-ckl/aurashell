@@ -1,0 +1,12 @@
+[package]
+name = "aurashell-recover"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+aurashell-core = { path = "../aurashell-core" }
+aurashell-win32 = { path = "../aurashell-win32" }
+tracing.workspace = true
+tracing-subscriber.workspace = true

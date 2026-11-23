@@ -1,0 +1,16 @@
+[package]
+name = "spike-01-shell"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+aurashell-core = { path = "../../aurashell-core" }
+aurashell-win32 = { path = "../../aurashell-win32" }
+clap.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows.workspace = true
