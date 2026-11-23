@@ -29,16 +29,14 @@ mod win_impl {
     };
     use windows::Win32::System::LibraryLoader::GetModuleHandleW;
     use windows::Win32::System::Threading::GetCurrentProcessId;
-    use windows::Win32::UI::Accessibility::{
-        EVENT_OBJECT_SHOW, HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent, WINEVENT_OUTOFCONTEXT,
-        WINEVENT_SKIPOWNPROCESS,
-    };
+    use windows::Win32::UI::Accessibility::{HWINEVENTHOOK, SetWinEventHook, UnhookWinEvent};
     use windows::Win32::UI::Shell::{ABN_FULLSCREENAPP, ABN_POSCHANGED};
     use windows::Win32::UI::WindowsAndMessaging::{
-        CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GWLP_USERDATA,
-        GetMessageW, GetWindowLongPtrW, HMENU, KillTimer, MSG, PostQuitMessage, RegisterClassExW,
-        RegisterWindowMessageW, SPI_SETWORKAREA, SW_HIDE, SetTimer, SetWindowLongPtrW, ShowWindow,
-        TranslateMessage, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_KEYDOWN, WM_PAINT,
+        CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, EVENT_OBJECT_SHOW,
+        GWLP_USERDATA, GetMessageW, GetWindowLongPtrW, HMENU, KillTimer, MSG, PostQuitMessage,
+        RegisterClassExW, RegisterWindowMessageW, SPI_SETWORKAREA, SW_HIDE, SetTimer,
+        SetWindowLongPtrW, ShowWindow, TranslateMessage, WINEVENT_OUTOFCONTEXT,
+        WINEVENT_SKIPOWNPROCESS, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_KEYDOWN, WM_PAINT,
         WM_SETTINGCHANGE, WM_TIMER, WM_USER, WNDCLASSEXW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
         WS_EX_TOPMOST, WS_POPUP, WS_VISIBLE,
     };
